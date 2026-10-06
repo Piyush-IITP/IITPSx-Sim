@@ -1,0 +1,22 @@
+Starting Pass 1...
+Starting Pass 2...
+Assembly complete.
+Warning: label 'start' (line 16) is never used
+Symbol table:
+  count = 10
+  done = 15
+  loop = 5
+  start = 1
+  sum = 0
+Binary: backend/tests/test05.o
+Listing: backend/tests/test05.lst
+
+===== Emulator: emu backend/tests/test05.o =====
+
+Data Section (non-zero values):
+Address       Hex           Decimal
+----------------------------------------
+  (no non-zero values found)
+HALT encountered. Final Register Status:
+A: 0 B: 55 PC: 19 SP: 0
+[emulator exit code: 0]

@@ -1,0 +1,36 @@
+Starting Pass 1...
+Starting Pass 2...
+Assembly complete.
+Symbol table:
+  array = 54
+  count = 53
+  done = 51
+  inner = 14
+  nexti = 47
+  nextj = 43
+  outer = 5
+Binary: backend/bubble.o
+Listing: backend/bubble.lst
+
+===== Emulator: emu backend/bubble.o =====
+
+Data Section (non-zero values):
+Address       Hex           Decimal
+----------------------------------------
+mem[53    ] = 0x0000000a  (10)
+mem[54    ] = 0xfffffff8  (-8)
+mem[55    ] = 0xfffffffd  (-3)
+mem[57    ] = 0x00000002  (2)
+mem[58    ] = 0x00000005  (5)
+mem[59    ] = 0x00000009  (9)
+mem[60    ] = 0x0000000b  (11)
+mem[61    ] = 0x0000000e  (14)
+mem[62    ] = 0x0000001b  (27)
+mem[63    ] = 0x0000001f  (31)
+mem[4092  ] = 0x00000009  (9)
+mem[4093  ] = 0x00000001  (1)
+mem[4094  ] = 0x00000036  (54)
+mem[4095  ] = 0xfffffffd  (-3)
+HALT encountered. Final Register Status:
+A: 0 B: 9 PC: 53 SP: 4096
+[emulator exit code: 0]

@@ -1,0 +1,109 @@
+CLAIMS - IITPSx assembler and emulator
+Name: PIYUSH KUMAR        User ID: 2501AI01
+
+Each line says what I claim works and where the evidence is.
+Language: C++17 (the specification allows other languages). Build with the
+Makefile ("make" in Git Bash/Linux, "mingw32-make" in PowerShell/cmd) or,
+inside backend/, simply "g++ asm.cpp -o asm" and
+"g++ emu.cpp -o emu". The sources are backend/asm.cpp and backend/emu.cpp.
+"make test" re-creates every .lst and .log listed below.
+
+GENERAL
+[yes] Every source file has my name, user id and a declaration of authorship:
+      backend/asm.cpp, backend/emu.cpp, Makefile, backend/run_tests.mjs,
+      frontend/api.js, frontend/vite.config.js, frontend/index.html,
+      frontend/src/main.jsx, frontend/src/App.jsx, frontend/src/styles.css,
+      bubble.asm and every tests/*.asm.
+[yes] Compiles with no errors and no warnings under
+      g++ -std=c++17 -pedantic -Wall -Wextra -Wpointer-arith -Wwrite-strings -Wshadow
+      (the flags in the Makefile).
+[yes] Consistent formatting and program structure.
+[yes] Descriptive names and explanatory comments.
+
+ASSEMBLER (backend/asm.cpp)
+[yes] A single routine, runPass(pass, ...), is used for both passes. The source
+      file is re-read on each pass; no internal form is stored. Pass 1 only
+      builds the label table; pass 2 reports errors and writes the output.
+[yes] Diagnoses label errors: duplicate label, undefined label, invalid label
+      name, and unused label (warning).
+      Evidence: tests/test02.log, test07.log; unused-label warnings in
+      test01.log, test05.log and test06.log.
+[yes] Also diagnoses: unknown mnemonic, invalid number, missing operand,
+      unexpected operand, extra text on the line, SET without a label,
+      non-numeric SET operand, non-numeric data value.
+      Evidence: tests/test02.log, test07.log. It also rejects an instruction
+      operand outside the signed 24-bit range and a data value outside
+      32 bits (asm.cpp lines 211-218).
+[yes] Warns about a certain infinite loop: a 'br' that jumps to itself
+      (offset -1), e.g. test01.log "Warning: line 19: 'br loop' jumps to
+      itself (infinite loop)", also test06.log. The emulator still catches
+      every infinite loop at run time with its step limit.
+[yes] Errors are printed with their line number and also written into the
+      listing file as "ERROR <line> <message>" rows.
+[yes] Writes a binary object file (<name>.o): 32-bit little-endian words
+      starting at address 0, opened in binary mode. It is deleted if there
+      is any error.
+[yes] Produces a listing file: every tests/*.lst and bubble.lst.
+[yes] Advanced listing: each row shows the address, the 32-bit word in hex,
+      and the mnemonic with its operand as written in the source, so branch
+      targets appear by label name (e.g. "00000003 ffffff11 br loop").
+[yes] Table of instruction names, opcodes and expected operands:
+      mnemonicTable in asm.cpp.
+[yes] Assembles the specification's sample programs: test01 (test1: 0 errors,
+      2 warnings), test02 (test2: all 9 errors found), test03 (test3: SET),
+      test08 (test4: mul/div).
+[yes] Additional test programs for success and failure, each with a comment
+      explaining its purpose and expected result: test04-test07 and
+      test09-test12.
+[yes] SET implemented, including forward use of a SET label: tests/test03.lst
+      (val2 used before its SET line), test05 (count SET 10, sum = 55).
+[yes] mul and div implemented in the assembler (opcodes 19, 20):
+      tests/test08.lst (00000013 mul, 00000014 div).
+
+BUBBLE SORT (bubble.asm)
+[yes] Assembles with 0 errors and 0 warnings: bubble.log.
+[yes] Works: the array 9 -3 27 0 14 5 -8 31 2 11 is sorted to
+      -8 -3 0 2 5 9 11 14 27 31 (memory 54-63 in bubble.log; the dump only
+      prints non-zero words, so the 0 at address 56 is not shown).
+
+EMULATOR (backend/emu.cpp)
+[yes] Loads the binary object file into memory from address 0.
+[yes] Produces a memory dump after execution (every non-zero word from the
+      final PC upwards, so data and the stack are shown) and the final
+      registers. "-trace" prints every instruction with A, B and SP before
+      it executes.
+[yes] Executes the test programs with correct results: test04, test05,
+      test08, test09 and bubble.asm (see each .log).
+[yes] mul and div executed correctly, including detection of division by
+      zero: test08.log (6 * 7 = 42, 42 / 2 = 21: A = 21), test09.log
+      (mean 115 / 5 = 23), test10.log (division by zero at PC 2).
+      -2147483648 / -1 is also reported (emu.cpp line 186).
+[yes] Detects errant programs: division by zero (test10), memory access out
+      of range (test11), unknown opcode (test12), infinite loop via a
+      10,000,000-step limit (test01, test06), PC out of range, and a binary
+      file that cannot be opened.
+
+TEST CASES (algorithms in IITPSx assembly)
+[yes] test05 sum of 1..n (SET), test09 mean of an array (div), test04
+      binomial coefficients C(10, k) by recursive subroutine calls
+      (call/return, stack frames), bubble.asm sorting.
+      mul and div are exercised in test08 and test09.
+
+EXTRA
+[yes] Web frontend in React + Vite (make serve, then http://localhost:8000):
+      edit, open or load a program, assemble and run it with the real asm
+      and emu (run by a small Node.js plugin in Vite's server, api.js), and
+      step through it showing registers, console, listing and memory.
+[yes] README.md and docs/STUDY_GUIDE.md document the whole project.
+
+DESIGN DECISIONS (where the specification leaves a choice)
+- shr is an arithmetic shift (keeps the sign). Shift counts should be 0-31.
+- div truncates toward zero; B is unchanged; -2147483648 / -1 is an error.
+- adc, add, sub and mul are computed in 64 bits and wrap modulo 2^32.
+- Object file: <name>.o, 32-bit words, little-endian.
+- Mnemonics are case-insensitive; labels are case-sensitive and may also
+  contain '_'.
+- Instruction operands: signed 24-bit range. data values: 32 bits.
+- SET requires a label and a numeric operand; it uses no memory.
+- Memory: 2^24 = 16,777,216 words; registers start at 0.
+- More than 10,000,000 executed instructions is treated as an infinite loop.

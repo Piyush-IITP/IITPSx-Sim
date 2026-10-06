@@ -1,0 +1,17 @@
+Starting Pass 1...
+Starting Pass 2...
+Assembly complete.
+Symbol table:
+Binary: backend/tests/test10.o
+Listing: backend/tests/test10.lst
+
+===== Emulator: emu backend/tests/test10.o =====
+
+Data Section (non-zero values):
+Address       Hex           Decimal
+----------------------------------------
+mem[3     ] = 0x00000012  (18)
+Runtime Error: division by zero at PC 2
+Execution stopped. Final Register Status:
+A: 0 B: 10 PC: 3 SP: 0
+[emulator exit code: 1]

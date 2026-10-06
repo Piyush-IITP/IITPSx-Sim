@@ -1,0 +1,31 @@
+Starting Pass 1...
+Starting Pass 2...
+Assembly complete.
+Symbol table:
+  array = 40
+  done = 28
+  i = 37
+  loop = 6
+  mean = 39
+  n = 36
+  sum = 38
+Binary: backend/tests/test09.o
+Listing: backend/tests/test09.lst
+
+===== Emulator: emu backend/tests/test09.o =====
+
+Data Section (non-zero values):
+Address       Hex           Decimal
+----------------------------------------
+mem[36    ] = 0x00000005  (5)
+mem[37    ] = 0x00000005  (5)
+mem[38    ] = 0x00000073  (115)
+mem[39    ] = 0x00000017  (23)
+mem[40    ] = 0x0000000c  (12)
+mem[41    ] = 0x00000007  (7)
+mem[42    ] = 0x0000001e  (30)
+mem[43    ] = 0x00000029  (41)
+mem[44    ] = 0x00000019  (25)
+HALT encountered. Final Register Status:
+A: 39 B: 23 PC: 36 SP: 0
+[emulator exit code: 0]

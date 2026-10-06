@@ -1,0 +1,16 @@
+Starting Pass 1...
+Starting Pass 2...
+Assembly complete.
+Symbol table:
+Binary: backend/tests/test08.o
+Listing: backend/tests/test08.lst
+
+===== Emulator: emu backend/tests/test08.o =====
+
+Data Section (non-zero values):
+Address       Hex           Decimal
+----------------------------------------
+  (no non-zero values found)
+HALT encountered. Final Register Status:
+A: 21 B: 42 PC: 6 SP: 0
+[emulator exit code: 0]

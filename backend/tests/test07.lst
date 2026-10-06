@@ -1,0 +1,14 @@
+ERROR 15 Invalid label name: '1badlabel' (must start with a letter and be alphanumeric)
+00000000 00000500 ldc 5
+ERROR 19 Operand required for mnemonic: 'ldc'
+ERROR 21 Unexpected operand for mnemonic: 'add'
+ERROR 23 Invalid Mnemonic/Instruction found: 'foo'
+ERROR 25 No such label found: 'missing_label'
+ERROR 27 Invalid Mnemonic/Instruction found: '//'
+00000006 00000100 ldc 1
+ERROR 32 Duplicate label found: 'dup' (first defined on line 29)
+00000007 00000200 ldc 2
+ERROR 35 No such label found: 'hello'
+ERROR 37 SET needs a label on the same line
+ERROR 39 Not a valid number 'abc'
+00000009 00000012 halt 

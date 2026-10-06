@@ -1,0 +1,17 @@
+Starting Pass 1...
+Starting Pass 2...
+Error on line 15: Invalid label name: '1badlabel' (must start with a letter and be alphanumeric)
+Error on line 19: Operand required for mnemonic: 'ldc'
+Error on line 21: Unexpected operand for mnemonic: 'add'
+Error on line 23: Invalid Mnemonic/Instruction found: 'foo'
+Error on line 25: No such label found: 'missing_label'
+Error on line 27: Invalid Mnemonic/Instruction found: '//'
+Error on line 32: Duplicate label found: 'dup' (first defined on line 29)
+Error on line 35: No such label found: 'hello'
+Error on line 37: SET needs a label on the same line
+Error on line 39: Not a valid number 'abc'
+Assembly complete.
+Warning: label 'dup' (line 29) is never used
+Warning: label 'start' (line 18) is never used
+Warning: label 'value' (line 39) is never used
+Finished with errors.

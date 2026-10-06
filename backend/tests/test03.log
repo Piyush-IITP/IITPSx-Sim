@@ -1,0 +1,19 @@
+Starting Pass 1...
+Starting Pass 2...
+Assembly complete.
+Symbol table:
+  val = 75
+  val2 = 66
+Binary: backend/tests/test03.o
+Listing: backend/tests/test03.lst
+
+===== Emulator: emu backend/tests/test03.o =====
+
+Data Section (non-zero values):
+Address       Hex           Decimal
+----------------------------------------
+  (no non-zero values found)
+Runtime Error: step limit of 10000000 exceeded (possible infinite loop)
+Execution stopped. Final Register Status:
+A: 0 B: 0 PC: 10000000 SP: 0
+[emulator exit code: 1]

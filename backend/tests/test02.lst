@@ -1,0 +1,9 @@
+ERROR 17 Duplicate label found: 'label' (first defined on line 16)
+ERROR 18 No such label found: 'nonesuch'
+ERROR 19 Not a valid number '08ge'
+ERROR 20 Operand required for mnemonic: 'ldc'
+ERROR 21 Unexpected operand for mnemonic: 'add'
+ERROR 22 Extra text at end of line: '6'
+ERROR 23 Invalid label name: '0def' (must start with a letter and be alphanumeric)
+ERROR 24 Invalid Mnemonic/Instruction found: 'fibble'
+ERROR 25 Invalid Mnemonic/Instruction found: '0def'

@@ -1,0 +1,17 @@
+Starting Pass 1...
+Starting Pass 2...
+Assembly complete.
+Symbol table:
+Binary: backend/tests/test11.o
+Listing: backend/tests/test11.lst
+
+===== Emulator: emu backend/tests/test11.o =====
+
+Data Section (non-zero values):
+Address       Hex           Decimal
+----------------------------------------
+mem[2     ] = 0x00000012  (18)
+Runtime Error: memory access out of range (address -1) at PC 1
+Execution stopped. Final Register Status:
+A: -1 B: 0 PC: 2 SP: 0
+[emulator exit code: 1]

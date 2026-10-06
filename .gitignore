@@ -1,0 +1,14 @@
+# Downloaded packages: "npm install" (or "make serve") recreates them from package-lock.json
+frontend/node_modules/
+frontend/dist/
+
+# Compiled programs: "make" rebuilds them from backend/asm.cpp and backend/emu.cpp
+backend/asm
+backend/emu
+*.exe
+
+# Editor and operating-system clutter
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

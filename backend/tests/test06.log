@@ -1,0 +1,32 @@
+Starting Pass 1...
+Starting Pass 2...
+Warning: line 22: 'br loop' jumps to itself (infinite loop)
+Assembly complete.
+Warning: label 'afterLoop' (line 24) is never used
+Warning: label 'neverUsedLabel' (line 29) is never used
+Warning: label 'unused1' (line 14) is never used
+Warning: label 'unused2' (line 15) is never used
+Symbol table:
+  afterLoop = 4
+  loop = 3
+  neverUsedLabel = 7
+  unused1 = 0
+  unused2 = 0
+Binary: backend/tests/test06.o
+Listing: backend/tests/test06.lst
+
+===== Emulator: emu backend/tests/test06.o =====
+
+Data Section (non-zero values):
+Address       Hex           Decimal
+----------------------------------------
+mem[3     ] = 0xffffff11  (-239)
+mem[4     ] = 0x00000100  (256)
+mem[5     ] = 0x00000200  (512)
+mem[6     ] = 0x00000007  (7)
+mem[7     ] = 0x00000300  (768)
+mem[8     ] = 0x00000012  (18)
+Runtime Error: step limit of 10000000 exceeded (possible infinite loop)
+Execution stopped. Final Register Status:
+A: 15 B: 5 PC: 3 SP: 0
+[emulator exit code: 1]

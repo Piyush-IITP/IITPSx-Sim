@@ -1,0 +1,14 @@
+Starting Pass 1...
+Starting Pass 2...
+Error on line 17: Duplicate label found: 'label' (first defined on line 16)
+Error on line 18: No such label found: 'nonesuch'
+Error on line 19: Not a valid number '08ge'
+Error on line 20: Operand required for mnemonic: 'ldc'
+Error on line 21: Unexpected operand for mnemonic: 'add'
+Error on line 22: Extra text at end of line: '6'
+Error on line 23: Invalid label name: '0def' (must start with a letter and be alphanumeric)
+Error on line 24: Invalid Mnemonic/Instruction found: 'fibble'
+Error on line 25: Invalid Mnemonic/Instruction found: '0def'
+Assembly complete.
+Warning: label 'label' (line 16) is never used
+Finished with errors.

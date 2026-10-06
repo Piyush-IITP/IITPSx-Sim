@@ -1,0 +1,77 @@
+/*******************************************************************************
+ * Author : PIYUSH KUMAR
+ * User ID: 2501AI01
+ * Course : CS2102 Digital Logic and Computer Organization
+ *
+ * DECLARATION OF AUTHORSHIP - "I declare that this submission is entirely my own work, neither
+ * copied from nor shared with others."
+ *
+ * Cream theme. Colours are defined once as variables and used everywhere else.
+ ******************************************************************************/
+:root { --bg:#f4eee2; --panel:#fbf8f1; --paper:#fffdf8; --ink:#2e2925; --muted:#857a6c; --line:#e3d9c6;
+        --accent:#6e2b26; --accent-ink:#fff8ee; --gold:#9a7424; --hl:#f3e3b5; --gutter:#f1eadc;
+        --err:#a3302b; --errbg:#f7e1dc; --warn:#8a6512; --ok:#3f6b45; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 "Segoe UI", system-ui, sans-serif; }
+
+/* toolbar */
+header { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:12px 20px;
+         background:var(--panel); border-bottom:1px solid var(--line); }
+header h1 { font:600 23px Georgia, "Times New Roman", serif; letter-spacing:.03em; margin:0 14px 0 0; color:var(--accent); }
+header h1 small { font:italic 14px Georgia, serif; color:var(--muted); letter-spacing:0; }
+.file-name { margin-left:auto; color:var(--muted); font-style:italic; }   /* not Georgia: its 0 looks like o */
+button, select, label.btn { font:inherit; color:var(--ink); background:transparent; border:1px solid var(--line);
+                            border-radius:999px; padding:6px 15px; cursor:pointer; }
+button:hover, select:hover, label.btn:hover { border-color:var(--gold); }
+button.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+button:disabled { opacity:.5; cursor:default; }
+
+/* two columns, one on narrow screens */
+main { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:16px; padding:16px 20px; }
+@media (max-width: 900px) { main { grid-template-columns:minmax(0,1fr); } }
+.col { display:flex; flex-direction:column; gap:16px; min-width:0; }
+section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px;
+          min-width:0; box-shadow:0 1px 3px rgba(90,65,30,.07); }
+h2 { display:flex; justify-content:space-between; align-items:center; margin:0 0 10px;
+     font:600 16px Georgia, "Times New Roman", serif; }
+h2 .note { font:italic 13px Georgia, serif; color:var(--muted); }
+h2 button { padding:2px 12px; font-size:13px; }
+textarea, pre, td, code, .mono { font-family:ui-monospace, Consolas, monospace; font-size:13px; }
+
+/* editor: the box sets the height, so a long gutter can't stretch it;
+   gutter and text share line-height so number n sits beside line n */
+.editor { display:flex; height:400px; resize:vertical; border:1px solid var(--line); border-radius:8px; overflow:hidden;
+          background:var(--paper); }
+.gutter { margin:0; padding:10px 8px 40px; min-width:3.2em; text-align:right; color:var(--muted); background:var(--gutter);
+          line-height:20px; overflow:hidden; user-select:none; }
+textarea { flex:1; resize:none; border:0; outline:0; padding:10px; line-height:20px;
+           background:transparent; color:var(--ink); white-space:pre; overflow:auto; tab-size:8; }
+
+/* console */
+.console { margin:0; height:210px; overflow:auto; white-space:pre-wrap; line-height:1.45; }
+.error { color:var(--err); } .warn { color:var(--warn); } .ok { color:var(--ok); } .dim { color:var(--muted); }
+
+/* registers */
+.regs > div { display:flex; justify-content:space-between; align-items:baseline; padding:7px 6px;
+              border-bottom:1px solid var(--line); border-radius:4px; transition:background .25s; }
+.regs > div:last-child { border-bottom:0; }
+.regs b { font:600 15px Georgia, serif; }
+.regs code { color:var(--gold); font-size:15px; }
+.regs small { display:inline-block; min-width:7em; text-align:right; color:var(--muted); font-size:12px; }
+.regs .changed { background:var(--hl); }
+
+/* step controls and status */
+.controls { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:12px; }
+.controls button { padding:4px 11px; }
+.controls input[type=range] { flex:1; min-width:100px; accent-color:var(--accent); }
+.now { margin-top:10px; color:var(--muted); }
+.status { margin-top:4px; font-weight:600; }
+
+/* listing and memory tables */
+.scroll { max-height:260px; overflow:auto; }
+table { border-collapse:collapse; width:100%; }
+th { text-align:left; font-weight:600; font-size:12px; color:var(--muted); position:sticky; top:0; background:var(--panel); }
+td, th { padding:3px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+td.val { color:var(--gold); }
+tr.cur td { background:var(--hl); }
+tr.error td { background:var(--errbg); color:var(--err); }

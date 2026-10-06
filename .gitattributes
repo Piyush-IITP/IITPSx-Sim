@@ -1,0 +1,4 @@
+# Text files: Git normalises their line endings.
+* text=auto
+# Object files are raw machine code: never touch their bytes.
+*.o binary
