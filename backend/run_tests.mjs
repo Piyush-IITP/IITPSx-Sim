@@ -7,14 +7,14 @@
  * copied from nor shared with others."
  *
  * Assemble and run every test program; write a .log next to each .asm.
- * Usage:  make test     (or, from the project folder: node backend/run_tests.mjs)
- * Node instead of a shell loop, so it works the same in PowerShell, cmd, bash and Linux.
  ******************************************************************************/
+
 import { spawnSync } from 'node:child_process';
 import { closeSync, existsSync, openSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');   // the project folder
 const EXE = process.platform === 'win32' ? '.exe' : '';
@@ -22,7 +22,6 @@ const ASM = path.join(ROOT, 'backend', 'asm' + EXE);
 const EMU = path.join(ROOT, 'backend', 'emu' + EXE);
 
 // Run a program from the project folder; return [exit code, stdout+stderr].
-// Both streams go to ONE file, so the lines stay in the order they were printed.
 function run(args) {
   const outFile = path.join(tmpdir(), `iitpsx-test-${process.pid}.txt`);
   const fd = openSync(outFile, 'w');
@@ -32,6 +31,7 @@ function run(args) {
   rmSync(outFile);
   return [p.status, output];
 }
+
 
 process.chdir(ROOT);
 const tests = readdirSync('backend/tests').filter(f => f.endsWith('.asm')).sort().map(f => 'backend/tests/' + f);

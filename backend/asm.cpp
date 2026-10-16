@@ -19,8 +19,8 @@ struct Instruction{
 
 // Tables
 map<string,Instruction> mnemonicTable{
-    {"ldc",    {0,  true}},  // B := A; A := value;
-    {"adc",    {1,  true}},  // A := A + value;
+    {"ldc",    {0,  true}},  // B := A; A := val;
+    {"adc",    {1,  true}},  // A := A + val;
     {"ldl",    {2,  true}},  // Load local
     {"stl",    {3,  true}},  // Store local
     {"ldnl",   {4,  true}},  // Load non-local
@@ -38,10 +38,10 @@ map<string,Instruction> mnemonicTable{
     {"brlz",   {16, true}},  // Branch if A < 0
     {"br",     {17, true}},  // Branch
     {"halt",   {18, false}}, // Stop emulator
-    {"mul",    {19, false}}, // IITPSx: A := B * A
-    {"div",    {20, false}}, // IITPSx: A := B / A (emulator reports division by zero)
-    {"set",    {-2, true}},   // Special: Set label value
-    {"data",    {-1, true}}   // Special: Reserving memory location
+    {"mul",    {19, false}}, // A := B * A
+    {"div",    {20, false}}, // A := B / A (emulator reports division by zero)
+    {"set",    {-2, true}},   // Set label value
+    {"data",    {-1, true}}   // Reserving memory location
 };
 
 map<string,int> labelAddress;   // label -> value (its PC, or the SET value)
@@ -51,14 +51,14 @@ bool hasError = false;
 
 // basic syntax
 // fstream lib -> ifstream => read ; ofstream => write to file ; fstream => read+write
-// size_t => unsigned integer used for sizes and indexes
+
 
 void generateListfile(ofstream &lstFile,int PC,int machineCode,string mnemonic,string operand){
     // basically 8 digit PC and Machine code and rest simple strings
     lstFile << setfill('0') << setw(8) << hex << PC << " " << setw(8) << hex << machineCode << " " << mnemonic << " " << operand << endl;
 }
 
-// errors go to the console AND to the listing file (the IDE shows "ERROR <line> <msg>" rows)
+// errors go to the console AND to the lst
 void reportError(ofstream &lstFile,int lineNumber,string message){
     cerr<<"Error on line "<<dec<<lineNumber<<": "<<message<<endl;
     lstFile<<"ERROR "<<dec<<lineNumber<<" "<<message<<endl;
@@ -72,7 +72,7 @@ string trim(string s){
     return s;
 }
 
-// label = a letter followed by letters/digits ('_' also allowed, bubble.asm uses it)
+// label = a letter followed by letters/digits 
 bool isValidLabel(const string &label){
     if(label.empty() || !isalpha((unsigned char)label[0])) return false;
     for(char c : label){
@@ -81,20 +81,20 @@ bool isValidLabel(const string &label){
     return true;
 }
 
-// decimal, hex (0x..) or octal (0..) with optional sign; false if ANY character is left over
+// decimal, hex (0x..) or octal (0..) with optional sign; false if any character is left over
 bool parseNumber(const string &text,long long &value){
     if(text.empty()) return false;
     try{
         size_t processedCharCnt=0;
-        value=stoll(text,&processedCharCnt,0);// 0 for auto detection of the type out of hex,octal etc
+        value=stoll(text,&processedCharCnt,0); // 0 for type detection (dec,hex,oct)
         return processedCharCnt==text.size();
     }catch(...){
-        return false; // stoll throws on "abc" or on a number too big for long long
+        return false; // stoll throws on "abc" or big number than longlong
     }
 }
 
-// ONE routine for both passes (spec: "use a single routine to do both passes").
-// pass 1: only builds the label table, outputs nothing and never complains.
+// One routine for both passes 
+// pass 1: only builds the label table, outputs nothing .
 // pass 2: reports every error, writes the binary and the listing file.
 void runPass(int pass,string filename,string outputBin,string listingFile){
     ifstream file(filename);

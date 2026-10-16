@@ -68,6 +68,39 @@ function trace(cwd) {
   });
 }
 
+// Parse symbol table output from asm
+function parseSymbols(output) {
+  const symbols = [];
+  let inSymbols = false;
+  for (const line of output.split('\n')) {
+    if (line.startsWith('Symbol table:')) { inSymbols = true; continue; }
+    if (inSymbols) {
+      if (line.startsWith('Binary:') || line.startsWith('Listing:')) break;
+      const m = line.match(/^\s*([A-Za-z_]\w*)\s*=\s*(-?\d+)/);
+      if (m) {
+        const val = parseInt(m[2], 10);
+        symbols.push({ name: m[1], value: val, hex: '0x' + (val >>> 0).toString(16).toUpperCase().padStart(8, '0') });
+      }
+    }
+  }
+  return symbols;
+}
+
+// Assemble source code only and extract listing and symbols
+async function assembleOnly(source) {
+  const tmp = mkdtempSync(path.join(tmpdir(), 'iitpsx-'));
+  try {
+    writeFileSync(path.join(tmp, 'prog.asm'), source, 'utf8');
+    const asm = await run(ASM, ['prog.asm'], tmp);
+    const lst = path.join(tmp, 'prog.lst');
+    const listing = existsSync(lst) ? readFileSync(lst, 'utf8').replace(/\r\n/g, '\n') : '';
+    const symbols = parseSymbols(asm.output);
+    return { asm: { ...asm, listing, symbols } };
+  } finally {
+    try { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch {}
+  }
+}
+
 // Assemble in a fresh temporary folder; if that works, run twice: untraced for the
 // complete final state, traced for stepping (the trace may be cut off at MAX_TRACE).
 async function assembleAndRun(source) {
@@ -77,7 +110,8 @@ async function assembleAndRun(source) {
     const asm = await run(ASM, ['prog.asm'], tmp);
     const lst = path.join(tmp, 'prog.lst');
     const listing = existsSync(lst) ? readFileSync(lst, 'utf8').replace(/\r\n/g, '\n') : '';   // Windows writes \r\n
-    const result = { asm: { ...asm, listing }, emu: null };
+    const symbols = parseSymbols(asm.output);
+    const result = { asm: { ...asm, listing, symbols }, emu: null };
     if (asm.code === 0) {
       const emu = await run(EMU, ['prog.o'], tmp);
       result.emu = { ...emu, trace: await trace(tmp), traceLimit: MAX_TRACE };
@@ -108,6 +142,22 @@ async function handle(req, res, next) {
     if (!listExamples().includes(name)) return send(res, 404, { error: 'no such example' });   // only listed files: no '../' tricks
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     return res.end(readFileSync(path.join(ROOT, name), 'utf8'));
+  }
+  if (req.method === 'POST' && url.pathname === '/api/assemble') {
+    let body = '';
+    for await (const chunk of req) {
+      body += chunk;
+      if (body.length > MAX_SOURCE) return send(res, 413, { error: 'source too large' });
+    }
+    let source;
+    try { source = JSON.parse(body).source; } catch {}
+    if (typeof source !== 'string') return send(res, 400, { error: 'bad request' });
+    if (!existsSync(ASM)) return send(res, 500, { error: "asm not built: run 'make' first" });
+    try {
+      return send(res, 200, await assembleOnly(source));
+    } catch (err) {
+      return send(res, 500, { error: String(err.message) });
+    }
   }
   if (req.method === 'POST' && url.pathname === '/api/run') {
     let body = '';

@@ -15,7 +15,6 @@
 CXX      ?= g++
 CXXFLAGS ?= -std=c++17 -pedantic -Wall -Wextra -Wpointer-arith -Wwrite-strings -Wshadow -O2
 
-# g++ on Windows writes asm.exe; naming the target with .exe stops make rebuilding every time
 ifeq ($(OS),Windows_NT)
 EXE := .exe
 endif
@@ -33,12 +32,9 @@ $(ASM): backend/asm.cpp
 $(EMU): backend/emu.cpp
 	$(CXX) $(CXXFLAGS) $< -o $@
 
-# The recipes below are single commands (no shell loops, no rm) so they work
-# whether make runs them with sh (Linux, Git Bash) or cmd.exe (PowerShell, cmd).
 test: all
 	node backend/run_tests.mjs
 
-# React + Vite frontend; "npm install" only downloads anything the first time
 serve: all
 	cd frontend && npm install && npm run dev
 
