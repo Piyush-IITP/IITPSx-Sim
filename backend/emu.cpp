@@ -24,7 +24,7 @@ vector<int> memory(MEMORY_SIZE,0);
 const char* mnemonicName[] = {"ldc","adc","ldl","stl","ldnl","stnl","add","sub","shl","shr","adj",
                               "a2sp","sp2a","call","return","brz","brlz","br","HALT","mul","div"};
 
-// loading the binary file produced by the assembler; returns false if it can't be opened
+// loading the binary file produced by the assembler.
 bool loadBinary(string filename){
     ifstream file(filename,ios::binary);
     if(!file){
@@ -41,17 +41,17 @@ bool validAddress(long long addr){
     return addr>=0 && addr<MEMORY_SIZE;
 }
 
-// performing the memory dump for the final state
-void dumpmemory(int programEnd) {
-    cout << "\nData Section (non-zero values):" << endl;
+// performing the memory dump
+void dumpmemory(int startAddr = 0, const string &title = "Data Section (non-zero values):") {
+    cout << "\n" << title << endl;
     cout << left << setw(14) << "Address"
          << setw(14) << "Hex"
          << "Decimal" << endl;
     cout << string(40, '-') << endl;
 
     bool found = false;
-    // ponytail: starts where execution stopped (data usually follows HALT); scans all of memory so the stack shows too
-    for(int i = max(programEnd, 0); i < MEMORY_SIZE; i++) {
+    // ponytail: scans memory starting from startAddr (default PC or 0)
+    for(int i = max(startAddr, 0); i < MEMORY_SIZE; i++) {
         if(memory[i] != 0) {
             unsigned int uval = (unsigned int)memory[i];
             cout << "mem[" << dec << setfill(' ') << setw(6) << i << "] = "
@@ -64,19 +64,74 @@ void dumpmemory(int programEnd) {
     if(!found) cout << "  (no non-zero values found)" << endl;
 }
 
+// prints instruction set architecture table and exits
+void printISA() {
+    cout << left << setw(10) << "Opcode" << setw(12) << "Mnemonic" << setw(12) << "Operand" << "Format" << endl;
+    cout << string(50, '-') << endl;
+    struct Entry { int op; const char* name; const char* operand; const char* spec; };
+    Entry table[] = {
+        {-1, "data",   "value",  "Reserve word"},
+        {0,  "ldc",    "value",  "B := A; A := value;"},
+        {1,  "adc",    "value",  "A := A + value;"},
+        {2,  "ldl",    "offset", "B := A; A := memory[SP + offset];"},
+        {3,  "stl",    "offset", "memory[SP + offset] := A; A := B;"},
+        {4,  "ldnl",   "offset", "A := memory[A + offset];"},
+        {5,  "stnl",   "offset", "memory[A + offset] := B;"},
+        {6,  "add",    "",       "A := B + A;"},
+        {7,  "sub",    "",       "A := B - A;"},
+        {8,  "shl",    "",       "A := B << A;"},
+        {9,  "shr",    "",       "A := B >> A;"},
+        {10, "adj",    "value",  "SP := SP + value;"},
+        {11, "a2sp",   "",       "SP := A; A := B;"},
+        {12, "sp2a",   "",       "B := A; A := SP;"},
+        {13, "call",   "offset", "B := A; A := PC; PC := PC + offset;"},
+        {14, "return", "",       "PC := A; A := B;"},
+        {15, "brz",    "offset", "if A == 0 then PC := PC + offset;"},
+        {16, "brlz",   "offset", "if A < 0 then PC := PC + offset;"},
+        {17, "br",     "offset", "PC := PC + offset;"},
+        {18, "HALT",   "",       "Stop emulator"},
+        {19, "mul",    "",       "A := B * A;"},
+        {20, "div",    "",       "A := B / A;"},
+        {-2, "SET",    "value",  "Set label value"}
+    };
+    for(const auto &e : table) {
+        if(e.op >= 0) cout << left << setw(10) << e.op;
+        else cout << left << setw(10) << "";
+        cout << setw(12) << e.name << setw(12) << e.operand << e.spec << endl;
+    }
+}
+
 int main(int argc,char* argv[]){
-    // usage: emu [-trace] <filename.o>   (-trace prints every instruction executed)
     bool trace = false;
+    bool beforeDump = false;
+    bool afterDump = false;
     string filename = "";
     for(int i=1;i<argc;i++){
-        if(string(argv[i])=="-trace") trace=true;
-        else filename=argv[i];
+        string arg = argv[i];
+        if(arg == "-trace") trace = true;
+        else if(arg == "-before") beforeDump = true;
+        else if(arg == "-after") afterDump = true;
+        else if(arg == "-isa"){
+            printISA();
+            return 0;
+        }else if(!arg.empty() && arg[0] != '-'){
+            filename = arg;
+        }
     }
     if(filename.empty()){
-        cout<<"Usage: ./emu [-trace] <filename.o>"<<endl;
+        cout << "Usage: ./emu [option] <filename.o>" << endl;
+        cout << "Options:" << endl;
+        cout << "\t-trace\tshow instruction trace" << endl;
+        cout << "\t-before\tshow memory dump before execution" << endl;
+        cout << "\t-after\tshow memory dump after execution" << endl;
+        cout << "\t-isa\tdisplay ISA" << endl;
         return 1;
     }
     if(!loadBinary(filename)) return 1;
+
+    if(beforeDump){
+        dumpmemory(0, "Memory Dump (before execution):");
+    }
 
     bool running=true;
     string runtimeError="";   // set by a failing instruction, stops the loop
@@ -194,7 +249,9 @@ int main(int argc,char* argv[]){
         }
         if(!runtimeError.empty()) running=false;
     }
-    dumpmemory(PC);
+    if(afterDump || !beforeDump){
+        dumpmemory(PC);
+    }
     if(runtimeError.empty()){
         cout << "HALT encountered. Final Register Status:" << endl;
     }else{

@@ -17,6 +17,7 @@ const server = { host: '127.0.0.1', port: 8000, strictPort: true };
 
 export default defineConfig({
   plugins: [react(), iitpsxApi()],
+  base: './',
   server,
   preview: server,
 });

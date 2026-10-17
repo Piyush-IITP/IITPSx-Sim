@@ -12,6 +12,10 @@ program.asm --> [ asm ] --> program.o  (binary machine code, little-endian 32-bi
 program.o --> [ emu ] --> final registers + non-zero memory dump (+ per-step trace with -trace)
 ```
 
+## Demo
+
+Live Web Emulator: https://tinyurl.com/iitpsx-sim
+
 ## Folder layout
 
 | Path | What it is |
@@ -118,18 +122,6 @@ make serve
 
 Then open <http://localhost:8000>.
 
-A cream-themed page laid out like last year's Saturn simulator:
-
-- **Toolbar:** Open (an `.asm` from your computer), Save (download the editor
-  text), Examples… (the project's tests), **Assemble & Run** (or Ctrl+Enter).
-- **Editor** with line numbers, and a **Console** under it showing everything
-  the assembler and emulator printed (errors red, warnings amber).
-- On the right: **Registers** A, B, PC, SP in hex and decimal (changed ones
-  are highlighted); step controls (⏮ ◀ ▶ ⏭, Play, slider, speed); the
-  **Listing** with the current instruction highlighted; the final **Memory**.
-- Keyboard: ← / → step, Home / End jump, Space plays or pauses.
-
-`docs/STUDY_GUIDE.md` §7.4 explains what every panel means.
 
 It is a **React + Vite** app. The page does not emulate anything itself: a
 small plugin inside Vite's dev server (`frontend/api.js`) runs the real `asm`

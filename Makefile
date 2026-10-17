@@ -38,5 +38,10 @@ test: all
 serve: all
 	cd frontend && npm install && npm run dev
 
+ifeq ($(OS),Windows_NT)
 clean:
-	node -e "const fs = require('fs'); for (const d of ['backend', 'backend/tests']) for (const f of fs.readdirSync(d)) if (f.endsWith('.o')) fs.rmSync(d + '/' + f); for (const f of ['$(ASM)', '$(EMU)']) fs.rmSync(f, { force: true })"
+	-@del /q /f backend\*.o backend\tests\*.o $(subst /,\,$(ASM)) $(subst /,\,$(EMU)) 2>nul || rm -f backend/*.o backend/tests/*.o $(ASM) $(EMU) 2>/dev/null || true
+else
+clean:
+	rm -f backend/*.o backend/tests/*.o $(ASM) $(EMU)
+endif

@@ -1,4 +1,14 @@
+/*******************************************************************************
+ * Author : PIYUSH KUMAR
+ * User ID: 2501AI01
+ * Course : CS2102 Digital Logic and Computer Organization
+ *
+ * DECLARATION OF AUTHORSHIP - "I declare that this submission is entirely my own work, neither
+ * copied from nor shared with others."
+ ******************************************************************************/
 import { useEffect, useRef, useState } from 'react';
+import { clientAssemble, clientEmulate } from './sim.js';
+import { BUNDLED_EXAMPLES } from './examples.js';
 
 // Default zero state and starter assembly program
 const ZERO = { a: 0, b: 0, pc: 0, sp: 0 };
@@ -153,7 +163,10 @@ export default function App() {
 
   // Load example files list once at startup
   useEffect(() => {
-    fetch('/api/examples').then(r => r.json()).then(setExamples).catch(() => {});
+    fetch('/api/examples')
+      .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+      .then(setExamples)
+      .catch(() => setExamples(Object.keys(BUNDLED_EXAMPLES)));
   }, []);
 
   // Timer playback loop advancing execution steps
@@ -269,13 +282,19 @@ export default function App() {
     const out = [{ text: `=== Assemble ${name} ===`, cls: 'dim' }];
 
     try {
-      const res = await fetch('/api/assemble', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ source: text })
-      });
-      const data = await res.json();
-      if (data.error) throw new Error(data.error);
+      let data;
+      try {
+        const res = await fetch('/api/assemble', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source: text })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        data = await res.json();
+        if (data.error) throw new Error(data.error);
+      } catch {
+        data = { asm: clientAssemble(text) };
+      }
 
       const parsedLst = parseListing(data.asm.listing);
       const parsedSyms = data.asm.symbols || parseSymbols(data.asm.output);
@@ -353,16 +372,25 @@ export default function App() {
     const say = t => { for (const l of t.replace(/\n$/, '').split('\n')) out.push({ text: l, cls: lineClass(l) }); };
 
     try {
-      const res = await fetch('/api/run', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ source: text })
-      });
-      const data = await res.json();
-      if (data.error) throw new Error(data.error);
-
-      const emu = data.emu;
-      if (!emu) throw new Error('No emulator output returned.');
+      let emu;
+      try {
+        const res = await fetch('/api/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source: text })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        emu = data.emu;
+        if (!emu) throw new Error('No emulator output returned.');
+      } catch {
+        const words = listing.filter(r => !r.error && r.word).map(r => ({
+          addr: r.addr,
+          word: parseInt(r.word, 16) | 0
+        }));
+        emu = clientEmulate(words);
+      }
       say(emu.output);
 
       const parsedTrace = (emu.trace || []).map(parseTrace).filter(Boolean);
@@ -478,7 +506,14 @@ export default function App() {
       setActiveFileId(existing.id);
       return;
     }
-    const text = await (await fetch('/api/example?path=' + encodeURIComponent(path))).text();
+    let text = '';
+    try {
+      const res = await fetch('/api/example?path=' + encodeURIComponent(path));
+      if (!res.ok) throw new Error();
+      text = await res.text();
+    } catch {
+      text = BUNDLED_EXAMPLES[path] || '';
+    }
     const newId = 'f-' + Date.now();
     setOpenFiles(prev => [...prev, {
       id: newId,
