@@ -21,24 +21,25 @@ Live Web Emulator: https://tinyurl.com/iitpsx-sim
 | Path | What it is |
 |---|---|
 | `backend/asm.cpp` | the assembler (one routine, `runPass`, does both passes) |
-| `backend/emu.cpp` | the emulator (fetch, decode, execute loop) |
+| `backend/emu.cpp` | the emulator (fetch, decode, execute loop, with CLI parity flags) |
 | `Makefile` | build, test and frontend targets |
 | `backend/bubble.asm` | bubble sort program |
 | `backend/tests/test01.asm` … `test07.asm` | the example programs from `MINIPROJECT/Tests` (test1–test7), with headers and expected results |
 | `backend/tests/test08.asm` … `test12.asm` | mul/div (the spec's test4), mean, division by zero, memory out of range, unknown opcode |
 | `backend/run_tests.mjs` | runs every test for `make test` (Node.js, so it works in any shell) |
-| `frontend/src/App.jsx` | the React page: editor, console, registers, step controls, listing, memory |
-| `frontend/api.js` | the page's backend: a Vite plugin (Node.js) that runs `asm` and `emu` for the browser |
-| `frontend/vite.config.js`, `package.json` | Vite settings and the npm packages (React, Vite) |
-| `docs/STUDY_GUIDE.md` | line-by-line study guide for all of the above |
+| `frontend/src/App.jsx` | the React UI: editor, console, registers, step controls, listing, symbols, memory |
+| `frontend/src/sim.js` | pure JavaScript simulation engine (two-pass assembler + cycle-accurate emulator) |
+| `frontend/src/examples.js` | pre-bundled algorithm and test examples for instant loading in the web UI |
+| `frontend/api.js` | the local dev backend: a Vite plugin (Node.js) running native `asm` and `emu` |
+| `frontend/vite.config.js`, `package.json` | Vite configuration and npm scripts (`build`, `preview`, `dev`) |
 | `claims` | what the submission claims to do |
 
 ## Requirements
 
 - `g++` with C++17 (tested with MinGW-w64 g++ 15.2 on Windows)
 - GNU make: `make` in Git Bash or Linux, **`mingw32-make` in PowerShell or cmd** on Windows
-- Node.js 20.19+ or 22.12+ with npm, for `make test`, `make clean` and the frontend
-  (Vite 8 needs that version; `make test` and `make clean` use only Node's built-in modules) (`make serve` installs React and Vite into `frontend/node_modules` the first time)
+- Node.js 20.19+ or 22.12+ with npm, for `make test` and running the local web frontend
+  (`make clean` uses native shell commands and does not require Node.js; `make serve` installs dependencies into `frontend/node_modules` on first run)
 
 ## Build
 
@@ -85,7 +86,10 @@ Listing format (one row per word):
 
 ```
 backend/emu backend/tests/test04.o            # run, then print memory dump and registers
-backend/emu -trace backend/tests/test04.o     # also print every instruction before it runs
+backend/emu -trace backend/tests/test04.o     # cycle-by-cycle execution trace
+backend/emu -before backend/tests/test04.o    # dump non-zero memory before execution begins
+backend/emu -after backend/tests/test04.o     # dump non-zero memory after execution halts
+backend/emu -isa                              # print ISA specification table and exit
 ```
 
 Trace lines show the state **before** each instruction executes:
@@ -122,17 +126,22 @@ make serve
 
 Then open <http://localhost:8000>.
 
+The frontend is an interactive **React + Vite** web application featuring:
+- **Code Editor & Example Loader:** Write IITPSx assembly directly or load bundled tests (`bubble.asm`, `test01`–`test12`).
+- **Interactive Controls:** One-click Assemble, Run, Step-by-step trace execution, and Reset.
+- **Live Panels:** Real-time register monitors (`A`, `B`, `PC`, `SP`), reactive memory inspector, and clean status/diagnostic logs.
+- **Tabbed Inspector:** Switch between **Listing (`.lst`)**, resolved **Symbol Table** (label & hex address), and **ISA Reference** table.
 
-It is a **React + Vite** app. The page does not emulate anything itself: a
-small plugin inside Vite's dev server (`frontend/api.js`) runs the real `asm`
-and `emu` on your code, and the React page only displays their output. Stepping
-covers at most the first 5,000 steps (an infinite loop would print 10
-million); the last step is always the true final state of the whole run. Vite only listens on
-`127.0.0.1`. Without make: `cd frontend`, `npm install`, `npm run dev`.
+### Dual-Mode Simulation Architecture
+1. **Local Mode (`make serve`):** When running locally, Vite's dev middleware (`frontend/api.js`) directly invokes your native C++ binaries (`backend/asm` and `backend/emu`).
+2. **Browser-Native Mode (Live Demo):** When hosted on the web (as on [https://tinyurl.com/iitpsx-sim](https://tinyurl.com/iitpsx-sim)) or if the local backend server is unreachable, the frontend automatically falls back to [`frontend/src/sim.js`](frontend/src/sim.js)—a pure JavaScript two-pass assembler and emulator providing 100% execution parity client-side without any server dependencies.
 
-**Before zipping the project for submission, delete `frontend/node_modules`**
-(it is downloaded code, about 45 MB; `npm install` recreates it from
-`package-lock.json`).
+Production build commands:
+```bash
+cd frontend
+npm run build     # compiles production bundle to frontend/dist
+npm run preview   # previews the static production build locally
+```
 
 ## Instruction set
 
